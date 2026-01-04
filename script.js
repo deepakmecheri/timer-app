@@ -1,4 +1,5 @@
-let seconds = 0;
+const STORAGE_KEY = 'timer_seconds';
+let seconds = parseInt(localStorage.getItem(STORAGE_KEY)) || 0;
 let interval = null;
 const display = document.getElementById('timer-display');
 const startBtn = document.getElementById('start-btn');
@@ -14,9 +15,16 @@ function formatTime(s) {
     ].join(':');
 }
 
+// Initialize display with saved time
+display.textContent = formatTime(seconds);
+
 function updateTimer() {
     seconds++;
     display.textContent = formatTime(seconds);
+}
+
+function saveTime() {
+    localStorage.setItem(STORAGE_KEY, seconds);
 }
 
 startBtn.addEventListener('click', () => {
@@ -24,8 +32,12 @@ startBtn.addEventListener('click', () => {
         clearInterval(interval);
         interval = null;
         startBtn.textContent = 'Start Timer';
+        saveTime();
     } else {
         interval = setInterval(updateTimer, 1000);
         startBtn.textContent = 'Stop Timer';
     }
 });
+
+// Save time when tab is closed or navigated away
+window.addEventListener('beforeunload', saveTime);
