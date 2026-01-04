@@ -27,15 +27,23 @@ function saveTime() {
     localStorage.setItem(STORAGE_KEY, seconds);
 }
 
+function startTimer() {
+    interval = setInterval(updateTimer, 1000);
+    startBtn.textContent = 'Stop Timer';
+}
+
+function stopTimer() {
+    clearInterval(interval);
+    interval = null;
+    startBtn.textContent = 'Start Timer';
+    saveTime();
+}
+
 startBtn.addEventListener('click', () => {
     if (interval) {
-        clearInterval(interval);
-        interval = null;
-        startBtn.textContent = 'Start Timer';
-        saveTime();
+        stopTimer();
     } else {
-        interval = setInterval(updateTimer, 1000);
-        startBtn.textContent = 'Stop Timer';
+        startTimer();
     }
 });
 
