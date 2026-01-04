@@ -1,7 +1,11 @@
-const STORAGE_KEY = 'timer_seconds';
+const ACCUMULATED_TIME_KEY = 'timer_accumulated_seconds';
+const START_TIME_KEY = 'timer_start_timestamp';
 const STATE_KEY = 'timer_running';
-let seconds = parseInt(localStorage.getItem(STORAGE_KEY)) || 0;
+
+let accumulatedTime = parseInt(localStorage.getItem(ACCUMULATED_TIME_KEY)) || 0;
+let startTime = parseInt(localStorage.getItem(START_TIME_KEY)) || null;
 let interval = null;
+
 const display = document.getElementById('timer-display');
 const startBtn = document.getElementById('start-btn');
 const resetBtn = document.getElementById('reset-btn');
@@ -17,29 +21,41 @@ function formatTime(s) {
     ].join(':');
 }
 
-// Initialize display with saved time
-display.textContent = formatTime(seconds);
-
-function updateTimer() {
-    seconds++;
-    display.textContent = formatTime(seconds);
+function getCurrentTotalSeconds() {
+    if (!startTime) return accumulatedTime;
+    const sessionSeconds = Math.floor((Date.now() - startTime) / 1000);
+    return accumulatedTime + sessionSeconds;
 }
 
-function saveTime() {
-    localStorage.setItem(STORAGE_KEY, seconds);
+function updateDisplay() {
+    display.textContent = formatTime(getCurrentTotalSeconds());
+}
+
+function saveState() {
+    localStorage.setItem(ACCUMULATED_TIME_KEY, accumulatedTime);
+    localStorage.setItem(START_TIME_KEY, startTime || '');
     localStorage.setItem(STATE_KEY, interval !== null);
 }
 
 function startTimer() {
-    interval = setInterval(updateTimer, 1000);
+    if (!startTime) {
+        startTime = Date.now();
+    }
+    interval = setInterval(updateDisplay, 100); // Update more frequently for smoother response, but logic is timestamp-based
     startBtn.textContent = 'Stop Timer';
+    saveState();
 }
 
 function stopTimer() {
+    if (startTime) {
+        accumulatedTime += Math.floor((Date.now() - startTime) / 1000);
+        startTime = null;
+    }
     clearInterval(interval);
     interval = null;
     startBtn.textContent = 'Start Timer';
-    saveTime();
+    updateDisplay();
+    saveState();
 }
 
 startBtn.addEventListener('click', () => {
@@ -52,16 +68,23 @@ startBtn.addEventListener('click', () => {
 
 resetBtn.addEventListener('click', () => {
     stopTimer();
-    seconds = 0;
-    display.textContent = formatTime(seconds);
-    saveTime();
+    accumulatedTime = 0;
+    startTime = null;
+    updateDisplay();
+    saveState();
 });
+
+// Initialize display
+updateDisplay();
 
 // Initialize based on saved running state
 const wasRunning = localStorage.getItem(STATE_KEY) === 'true';
-if (wasRunning) {
+if (wasRunning && startTime) {
     startTimer();
+} else if (wasRunning && !startTime) {
+    // Edge case: state says running but no start time, treat as stopped
+    localStorage.setItem(STATE_KEY, 'false');
 }
 
-// Save time when tab is closed or navigated away
-window.addEventListener('beforeunload', saveTime);
+// Save state when tab is closed or navigated away
+window.addEventListener('beforeunload', saveState);

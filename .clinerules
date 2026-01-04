@@ -1,2 +1,2 @@
 Do not test the app with the browser tool unless explicitly stated by the user.
-Do not open the html file once you have finished making changes unless explicitly instructed by the user.
+Do not run open command on the html file unless explicitly stated by the user.
