@@ -3,6 +3,7 @@ let seconds = parseInt(localStorage.getItem(STORAGE_KEY)) || 0;
 let interval = null;
 const display = document.getElementById('timer-display');
 const startBtn = document.getElementById('start-btn');
+const resetBtn = document.getElementById('reset-btn');
 
 function formatTime(s) {
     const hrs = Math.floor(s / 3600);
@@ -45,6 +46,13 @@ startBtn.addEventListener('click', () => {
     } else {
         startTimer();
     }
+});
+
+resetBtn.addEventListener('click', () => {
+    stopTimer();
+    seconds = 0;
+    display.textContent = formatTime(seconds);
+    saveTime();
 });
 
 // Save time when tab is closed or navigated away
