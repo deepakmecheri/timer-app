@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'timer_seconds';
+const STATE_KEY = 'timer_running';
 let seconds = parseInt(localStorage.getItem(STORAGE_KEY)) || 0;
 let interval = null;
 const display = document.getElementById('timer-display');
@@ -26,6 +27,7 @@ function updateTimer() {
 
 function saveTime() {
     localStorage.setItem(STORAGE_KEY, seconds);
+    localStorage.setItem(STATE_KEY, interval !== null);
 }
 
 function startTimer() {
@@ -54,6 +56,12 @@ resetBtn.addEventListener('click', () => {
     display.textContent = formatTime(seconds);
     saveTime();
 });
+
+// Initialize based on saved running state
+const wasRunning = localStorage.getItem(STATE_KEY) === 'true';
+if (wasRunning) {
+    startTimer();
+}
 
 // Save time when tab is closed or navigated away
 window.addEventListener('beforeunload', saveTime);
