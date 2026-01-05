@@ -28,6 +28,15 @@ const startBtn = document.getElementById('start-btn');
 const resetBtn = document.getElementById('reset-btn');
 const modeToggle = document.getElementById('mode-toggle-checkbox');
 
+function applyTheme() {
+    document.body.classList.remove('theme-up', 'theme-down');
+    if (state.mode === 'up') {
+        document.body.classList.add('theme-up');
+    } else {
+        document.body.classList.add('theme-down');
+    }
+}
+
 function formatTime(s) {
     const hrs = Math.floor(s / 3600);
     const mins = Math.floor((s % 3600) / 60);
@@ -164,12 +173,14 @@ modeToggle.addEventListener('change', (e) => {
     }
     
     state.mode = modeToggle.checked ? 'down' : 'up';
+    applyTheme();
     updateDisplay();
     saveState();
 });
 
 // Initialize UI
 modeToggle.checked = (state.mode === 'down');
+applyTheme();
 updateDisplay();
 
 // Initialize based on saved running state

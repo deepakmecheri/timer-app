@@ -3,11 +3,28 @@
     --container-bg: #1e293b;
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
+    --reset-btn: #475569;
+    --reset-btn-holding: #ef4444;
+    
+    /* Default (will be overridden by theme classes) */
     --accent-color: #06b6d4;
     --primary-btn: #6366f1;
     --primary-btn-hover: #4f46e5;
-    --reset-btn: #475569;
-    --reset-btn-holding: #ef4444;
+    --slider-bg: #8e44ad;
+}
+
+.theme-up {
+    --accent-color: #10b981; /* Emerald */
+    --primary-btn: #059669;
+    --primary-btn-hover: #047857;
+    --slider-bg: #059669;
+}
+
+.theme-down {
+    --accent-color: #f59e0b; /* Amber */
+    --primary-btn: #d97706;
+    --primary-btn-hover: #b45309;
+    --slider-bg: #d97706;
 }
 
 body {
@@ -20,6 +37,7 @@ body {
     margin: 0;
     background-color: var(--bg-color);
     color: var(--text-main);
+    transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
 }
 
 .timer-container {
@@ -30,6 +48,7 @@ body {
     text-align: center;
     min-width: 350px;
     border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.5s ease-in-out;
 }
 
 .mode-toggle {
@@ -66,7 +85,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: #8e44ad;
+    background-color: var(--slider-bg);
     transition: .4s cubic-bezier(0.4, 0, 0.2, 1);
     border-radius: 30px;
 }
@@ -84,10 +103,6 @@ body {
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
-input:checked + .slider {
-    background-color: #ff9800;
-}
-
 input:checked + .slider:before {
     transform: translateX(30px);
 }
@@ -98,7 +113,8 @@ input:checked + .slider:before {
     font-weight: 700;
     margin-bottom: 2rem;
     color: var(--accent-color);
-    text-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+    text-shadow: 0 0 20px rgba(var(--accent-color), 0.3);
+    transition: color 0.5s ease-in-out;
 }
 
 button {
@@ -110,7 +126,7 @@ button {
     color: white;
     border: none;
     border-radius: 12px;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
