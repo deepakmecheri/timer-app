@@ -1,9 +1,25 @@
-const ACCUMULATED_TIME_KEY = 'timer_accumulated_seconds';
-const START_TIME_KEY = 'timer_start_timestamp';
-const RUNNING_STATE_KEY = 'timer_running';
+const STATE_STORAGE_KEY = 'timer_app_state';
 
-let accumulatedTime = parseInt(localStorage.getItem(ACCUMULATED_TIME_KEY)) || 0;
-let startTime = parseInt(localStorage.getItem(START_TIME_KEY)) || null;
+let state = {
+    accumulatedTime: 0,
+    startTime: null,
+    isRunning: false
+};
+
+// Load initial state from localStorage
+const savedState = localStorage.getItem(STATE_STORAGE_KEY);
+if (savedState) {
+    try {
+        const parsedState = JSON.parse(savedState);
+        state = { ...state, ...parsedState };
+        // Ensure numbers are numbers and null is null
+        state.accumulatedTime = parseInt(state.accumulatedTime) || 0;
+        state.startTime = state.startTime ? parseInt(state.startTime) : null;
+    } catch (e) {
+        console.error('Failed to parse saved state', e);
+    }
+}
+
 let interval = null;
 
 const display = document.getElementById('timer-display');
@@ -22,9 +38,9 @@ function formatTime(s) {
 }
 
 function getCurrentTotalSeconds() {
-    if (!startTime) return accumulatedTime;
-    const sessionSeconds = Math.floor((Date.now() - startTime) / 1000);
-    return accumulatedTime + sessionSeconds;
+    if (!state.startTime) return state.accumulatedTime;
+    const sessionSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+    return state.accumulatedTime + sessionSeconds;
 }
 
 function updateDisplay() {
@@ -32,34 +48,36 @@ function updateDisplay() {
 }
 
 function saveState() {
-    localStorage.setItem(ACCUMULATED_TIME_KEY, accumulatedTime);
-    localStorage.setItem(START_TIME_KEY, startTime || '');
-    localStorage.setItem(RUNNING_STATE_KEY, interval !== null);
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(state));
 }
 
 function startTimer() {
-    if (!startTime) {
-        startTime = Date.now();
+    if (!state.startTime) {
+        state.startTime = Date.now();
     }
-    interval = setInterval(updateDisplay, 100); // Update more frequently for smoother response, but logic is timestamp-based
+    state.isRunning = true;
+    interval = setInterval(updateDisplay, 100);
     startBtn.textContent = 'Stop Timer';
     saveState();
 }
 
 function stopTimer() {
-    if (startTime) {
-        accumulatedTime += Math.floor((Date.now() - startTime) / 1000);
-        startTime = null;
+    if (state.startTime) {
+        state.accumulatedTime += Math.floor((Date.now() - state.startTime) / 1000);
+        state.startTime = null;
     }
-    clearInterval(interval);
-    interval = null;
+    state.isRunning = false;
+    if (interval) {
+        clearInterval(interval);
+        interval = null;
+    }
     startBtn.textContent = 'Start Timer';
     updateDisplay();
     saveState();
 }
 
 startBtn.addEventListener('click', () => {
-    if (interval) {
+    if (state.isRunning) {
         stopTimer();
     } else {
         startTimer();
@@ -67,9 +85,16 @@ startBtn.addEventListener('click', () => {
 });
 
 resetBtn.addEventListener('click', () => {
-    stopTimer();
-    accumulatedTime = 0;
-    startTime = null;
+    if (interval) {
+        clearInterval(interval);
+        interval = null;
+    }
+    state = {
+        accumulatedTime: 0,
+        startTime: null,
+        isRunning: false
+    };
+    startBtn.textContent = 'Start Timer';
     updateDisplay();
     saveState();
 });
@@ -78,12 +103,13 @@ resetBtn.addEventListener('click', () => {
 updateDisplay();
 
 // Initialize based on saved running state
-const wasRunning = localStorage.getItem(RUNNING_STATE_KEY) === 'true';
-if (wasRunning && startTime) {
+if (state.isRunning && state.startTime) {
     startTimer();
-} else if (wasRunning && !startTime) {
-    // Edge case: state says running but no start time, treat as stopped
-    localStorage.setItem(RUNNING_STATE_KEY, 'false');
+} else {
+    // Force stop if inconsistent
+    state.isRunning = false;
+    state.startTime = null;
+    saveState();
 }
 
 // Save state when tab is closed or navigated away
