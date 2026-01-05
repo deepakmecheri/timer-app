@@ -109,7 +109,9 @@ startBtn.addEventListener('click', () => {
     }
 });
 
-resetBtn.addEventListener('click', () => {
+let holdTimeout = null;
+
+function resetTimer() {
     if (interval) {
         clearInterval(interval);
         interval = null;
@@ -123,7 +125,34 @@ resetBtn.addEventListener('click', () => {
     startBtn.textContent = 'Start Timer';
     updateDisplay();
     saveState();
+}
+
+function startHold() {
+    resetBtn.classList.add('holding');
+    resetBtn.textContent = 'Hold...';
+    holdTimeout = setTimeout(() => {
+        resetTimer();
+        cancelHold();
+    }, 1500);
+}
+
+function cancelHold() {
+    resetBtn.classList.remove('holding');
+    resetBtn.textContent = 'Reset Timer';
+    if (holdTimeout) {
+        clearTimeout(holdTimeout);
+        holdTimeout = null;
+    }
+}
+
+resetBtn.addEventListener('mousedown', startHold);
+resetBtn.addEventListener('mouseup', cancelHold);
+resetBtn.addEventListener('mouseleave', cancelHold);
+resetBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    startHold();
 });
+resetBtn.addEventListener('touchend', cancelHold);
 
 modeToggle.addEventListener('change', (e) => {
     if (state.isRunning) {
