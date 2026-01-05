@@ -3,7 +3,8 @@ const STATE_STORAGE_KEY = 'timer_app_state';
 let state = {
     accumulatedTime: 0,
     startTime: null,
-    isRunning: false
+    isRunning: false,
+    mode: 'up' // 'up' or 'down'
 };
 
 // Load initial state from localStorage
@@ -25,6 +26,7 @@ let interval = null;
 const display = document.getElementById('timer-display');
 const startBtn = document.getElementById('start-btn');
 const resetBtn = document.getElementById('reset-btn');
+const modeToggle = document.getElementById('mode-toggle-checkbox');
 
 function formatTime(s) {
     const hrs = Math.floor(s / 3600);
@@ -39,12 +41,25 @@ function formatTime(s) {
 
 function getCurrentTotalSeconds() {
     if (!state.startTime) return state.accumulatedTime;
-    const sessionSeconds = Math.floor((Date.now() - state.startTime) / 1000);
-    return state.accumulatedTime + sessionSeconds;
+    
+    const elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+    
+    if (state.mode === 'up') {
+        return state.accumulatedTime + elapsedSeconds;
+    } else {
+        const remaining = state.accumulatedTime - elapsedSeconds;
+        return Math.max(0, remaining);
+    }
 }
 
 function updateDisplay() {
-    display.textContent = formatTime(getCurrentTotalSeconds());
+    const currentSeconds = getCurrentTotalSeconds();
+    display.textContent = formatTime(currentSeconds);
+    
+    // Auto-stop if we reach 0 in countdown mode
+    if (state.mode === 'down' && currentSeconds === 0 && state.isRunning) {
+        stopTimer();
+    }
 }
 
 function saveState() {
@@ -52,6 +67,11 @@ function saveState() {
 }
 
 function startTimer() {
+    if (state.mode === 'down' && state.accumulatedTime <= 0) {
+        alert("No time accumulated to count down from!");
+        return;
+    }
+
     if (!state.startTime) {
         state.startTime = Date.now();
     }
@@ -63,7 +83,12 @@ function startTimer() {
 
 function stopTimer() {
     if (state.startTime) {
-        state.accumulatedTime += Math.floor((Date.now() - state.startTime) / 1000);
+        const sessionElapsed = Math.floor((Date.now() - state.startTime) / 1000);
+        if (state.mode === 'up') {
+            state.accumulatedTime += sessionElapsed;
+        } else {
+            state.accumulatedTime = Math.max(0, state.accumulatedTime - sessionElapsed);
+        }
         state.startTime = null;
     }
     state.isRunning = false;
@@ -92,14 +117,30 @@ resetBtn.addEventListener('click', () => {
     state = {
         accumulatedTime: 0,
         startTime: null,
-        isRunning: false
+        isRunning: false,
+        mode: state.mode // Keep current mode
     };
     startBtn.textContent = 'Start Timer';
     updateDisplay();
     saveState();
 });
 
-// Initialize display
+modeToggle.addEventListener('change', (e) => {
+    if (state.isRunning) {
+        // Prevent toggle while running
+        e.preventDefault();
+        modeToggle.checked = (state.mode === 'down');
+        alert("Stop the timer before switching modes.");
+        return;
+    }
+    
+    state.mode = modeToggle.checked ? 'down' : 'up';
+    updateDisplay();
+    saveState();
+});
+
+// Initialize UI
+modeToggle.checked = (state.mode === 'down');
 updateDisplay();
 
 // Initialize based on saved running state
